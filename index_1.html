@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Thumbnail Mastery with Claude Cowork — Mega Whiteboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0d12;
+    --bg-2: #11141b;
+    --panel: #161a23;
+    --panel-2: #1c2230;
+    --line: #232a3a;
+    --line-2: #2e364a;
+    --ink: #e7ecf5;
+    --ink-dim: #aab3c5;
+    --ink-muted: #6f7a92;
+    --accent: #ff5b2e;       /* orange-red — different from blueprint's blue */
+    --accent-2: #ffb547;     /* warm gold */
+    --accent-3: #7c5cff;     /* violet for variety */
+    --good: #4ade80;
+    --warn: #fbbf24;
+    --bad: #ef4444;
+    --display: 'Bricolage Grotesque', system-ui, sans-serif;
+    --body: 'Inter', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255,91,46,0.12), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 100% 30%, rgba(124,92,255,0.08), transparent 60%),
+      radial-gradient(ellipse 50% 30% at 0% 70%, rgba(255,181,71,0.06), transparent 60%);
+  }
+  a { color: var(--accent-2); text-decoration: none; }
+  a:hover { color: var(--accent); }
+
+  /* Top bar */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(14px);
+    background: rgba(11,13,18,0.78);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner {
+    max-width: 1400px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 32px;
+  }
+  .brand {
+    font-family: var(--display); font-weight: 800; letter-spacing: -0.02em;
+    font-size: 18px; display: flex; align-items: center; gap: 10px;
+  }
+  .brand-dot {
+    width: 12px; height: 12px; border-radius: 3px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 0 16px rgba(255,91,46,0.6);
+  }
+  .nav { display: flex; gap: 8px; flex-wrap: wrap; }
+  .nav a {
+    font-size: 13px; padding: 7px 12px; border-radius: 999px;
+    color: var(--ink-dim); border: 1px solid var(--line);
+    transition: all 0.2s ease;
+  }
+  .nav a:hover { color: var(--ink); border-color: var(--accent); background: rgba(255,91,46,0.06); }
+  .nav a .num {
+    display: inline-block; margin-right: 6px;
+    color: var(--accent); font-weight: 700;
+  }
+
+  /* Layout */
+  .container { max-width: 1400px; margin: 0 auto; padding: 0 32px; }
+
+  /* Hero */
+  .hero { padding: 80px 0 60px; position: relative; }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.18em;
+    color: var(--accent-2);
+    padding: 6px 12px; border-radius: 999px;
+    background: rgba(255,181,71,0.08);
+    border: 1px solid rgba(255,181,71,0.25);
+    margin-bottom: 20px;
+  }
+  .hero-tag::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent-2); box-shadow: 0 0 8px var(--accent-2);
+  }
+  .hero h1 {
+    font-family: var(--display);
+    font-size: clamp(40px, 7vw, 88px);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    margin: 0 0 24px;
+    font-weight: 800;
+  }
+  .hero h1 .accent { color: var(--accent); font-style: italic; font-weight: 700; }
+  .hero h1 .strike {
+    text-decoration: line-through;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 4px;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+  .hero-sub {
+    font-size: 19px; color: var(--ink-dim); max-width: 780px;
+    margin: 0 0 36px;
+  }
+  .hero-flow {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+    padding: 20px 24px;
+    background: linear-gradient(135deg, rgba(255,91,46,0.05), rgba(124,92,255,0.05));
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    max-width: 920px;
+  }
+  .flow-step {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 12px; font-weight: 500;
+    color: var(--ink);
+  }
+  .flow-step .icon {
+    width: 28px; height: 28px; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--panel); border: 1px solid var(--line-2);
+    font-size: 14px;
+  }
+  .flow-arrow { color: var(--accent); font-weight: 700; }
+
+  /* Cowork Advantage Card */
+  .advantage {
+    margin-top: 56px;
+    padding: 36px;
+    background: linear-gradient(135deg, var(--panel), var(--panel-2));
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    display: grid; grid-template-columns: 80px 1fr; gap: 28px;
+    align-items: start;
+    position: relative; overflow: hidden;
+  }
+  .advantage::before {
+    content: ''; position: absolute; top: -40px; right: -40px;
+    width: 220px; height: 220px;
+    background: radial-gradient(circle, rgba(255,91,46,0.18), transparent 70%);
+    pointer-events: none;
+  }
+  .advantage-icon {
+    width: 80px; height: 80px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 38px;
+    box-shadow: 0 12px 28px rgba(255,91,46,0.35);
+  }
+  .advantage h2 {
+    font-family: var(--display); font-size: 28px; font-weight: 700;
+    letter-spacing: -0.02em; margin: 0 0 10px;
+  }
+  .advantage p { color: var(--ink-dim); margin: 0; max-width: 780px; }
+
+  /* Section */
+  section.module {
+    padding: 90px 0;
+    border-top: 1px solid var(--line);
+    position: relative;
+  }
+  .module-header {
+    display: grid; grid-template-columns: auto 1fr; gap: 24px;
+    align-items: end; margin-bottom: 48px;
+  }
+  .module-num {
+    font-family: var(--display);
+    font-size: clamp(80px, 14vw, 180px);
+    font-weight: 800;
+    line-height: 0.85; letter-spacing: -0.05em;
+    background: linear-gradient(180deg, var(--accent), var(--accent-3));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin: 0;
+  }
+  .module-title-wrap h2 {
+    font-family: var(--display); font-weight: 800;
+    font-size: clamp(28px, 4vw, 44px); line-height: 1.05;
+    letter-spacing: -0.025em; margin: 0 0 8px;
+  }
+  .module-title-wrap p { color: var(--ink-dim); margin: 0; font-size: 17px; max-width: 760px; }
+
+  /* Time comparison */
+  .time-compare {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    margin-bottom: 36px;
+  }
+  .time-card {
+    padding: 22px 24px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+  }
+  .time-card.with {
+    border-color: rgba(255,91,46,0.4);
+    background: linear-gradient(135deg, rgba(255,91,46,0.06), rgba(255,181,71,0.04));
+  }
+  .time-card .label {
+    font-family: var(--mono); font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.15em;
+    color: var(--ink-muted); margin-bottom: 8px;
+  }
+  .time-card.with .label { color: var(--accent); }
+  .time-card .value {
+    font-family: var(--display); font-weight: 700;
+    font-size: 30px; letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+  .time-card.with .value { color: var(--accent-2); }
+  .time-card .desc { color: var(--ink-dim); font-size: 14px; }
+
+  /* Steps row */
+  .steps {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+    margin-bottom: 36px;
+  }
+  .step {
+    padding: 24px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    position: relative;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+  .step:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .step .num {
+    font-family: var(--display); font-weight: 800;
+    font-size: 36px; color: var(--accent);
+    line-height: 1; margin-bottom: 14px;
+  }
+  .step h4 {
+    font-family: var(--display); font-weight: 700; font-size: 16px;
+    margin: 0 0 8px;
+  }
+  .step p { color: var(--ink-dim); font-size: 14px; margin: 0; }
+  .step .auto-tag {
+    display: inline-block; font-family: var(--mono); font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.15em;
+    color: var(--accent-2);
+    background: rgba(255,181,71,0.1);
+    padding: 3px 8px; border-radius: 4px;
+    margin-bottom: 8px;
+  }
+
+  /* Feature grid */
+  .features {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+    margin-bottom: 36px;
+  }
+  .feature {
+    padding: 28px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  .feature .ico {
+    font-size: 28px; margin-bottom: 14px;
+    display: inline-block;
+  }
+  .feature h4 {
+    font-family: var(--display); font-weight: 700; font-size: 18px;
+    margin: 0 0 10px; letter-spacing: -0.01em;
+  }
+  .feature p { color: var(--ink-dim); margin: 0; font-size: 14.5px; }
+
+  /* Workflow visualization */
+  .workflow {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 36px;
+    margin-bottom: 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  .workflow-title {
+    font-family: var(--display); font-weight: 700; font-size: 20px;
+    margin: 0 0 24px;
+  }
+  .workflow-chain {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+    gap: 12px; align-items: center;
+  }
+  .chain-node {
+    padding: 18px 16px;
+    background: var(--panel-2);
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    text-align: center;
+  }
+  .chain-node .icon {
+    font-size: 26px; margin-bottom: 8px;
+  }
+  .chain-node .name {
+    font-family: var(--display); font-weight: 700; font-size: 14px;
+    margin-bottom: 4px;
+  }
+  .chain-node .role {
+    font-family: var(--mono); font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--ink-muted);
+  }
+  .chain-arrow {
+    color: var(--accent); font-weight: 700; font-size: 20px;
+    text-align: center;
+  }
+
+  /* What you actually do list */
+  .actually-do {
+    background: linear-gradient(135deg, rgba(255,91,46,0.04), rgba(124,92,255,0.04));
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 32px 36px;
+    margin-bottom: 36px;
+  }
+  .actually-do h3 {
+    font-family: var(--display); font-weight: 700; font-size: 20px;
+    margin: 0 0 18px;
+  }
+  .actually-do ol {
+    margin: 0; padding-left: 20px;
+    counter-reset: item;
+  }
+  .actually-do ol li {
+    margin-bottom: 12px;
+    color: var(--ink-dim);
+    line-height: 1.6;
+  }
+  .actually-do ol li strong { color: var(--ink); }
+
+  /* Prompt block */
+  .prompt {
+    margin-bottom: 28px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--panel);
+  }
+  .prompt-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 24px;
+    background: linear-gradient(135deg, var(--panel-2), var(--panel));
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.2s ease;
+  }
+  .prompt-head:hover { background: linear-gradient(135deg, var(--panel), var(--panel-2)); }
+  .prompt-head-left {
+    display: flex; align-items: center; gap: 14px;
+  }
+  .prompt-tag {
+    font-family: var(--mono); font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.18em;
+    color: var(--accent);
+    padding: 4px 10px; border-radius: 4px;
+    background: rgba(255,91,46,0.1);
+    border: 1px solid rgba(255,91,46,0.25);
+  }
+  .prompt-title {
+    font-family: var(--display); font-weight: 700; font-size: 17px;
+    letter-spacing: -0.01em;
+  }
+  .prompt-toggle {
+    font-family: var(--mono); font-size: 11px; color: var(--ink-muted);
+    text-transform: uppercase; letter-spacing: 0.1em;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .prompt-body {
+    padding: 24px;
+    display: none;
+  }
+  .prompt.open .prompt-body { display: block; }
+  .prompt.open .prompt-toggle .arrow { transform: rotate(180deg); }
+  .prompt-toggle .arrow {
+    display: inline-block;
+    transition: transform 0.2s ease;
+  }
+  .prompt-text {
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.7;
+    color: var(--ink); white-space: pre-wrap;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 20px;
+    max-height: 480px;
+    overflow-y: auto;
+  }
+  .prompt-text::-webkit-scrollbar { width: 8px; }
+  .prompt-text::-webkit-scrollbar-track { background: var(--bg); }
+  .prompt-text::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 4px; }
+  .copy-btn {
+    margin-top: 14px;
+    font-family: var(--mono); font-size: 12px; font-weight: 600;
+    padding: 10px 18px;
+    background: var(--accent); color: white;
+    border: none; border-radius: 8px;
+    cursor: pointer;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    transition: background 0.2s ease, transform 0.1s ease;
+  }
+  .copy-btn:hover { background: #e84d22; }
+  .copy-btn:active { transform: scale(0.97); }
+  .copy-btn.copied { background: var(--good); }
+
+  /* Pro tip */
+  .pro-tip {
+    display: grid; grid-template-columns: 56px 1fr; gap: 18px;
+    align-items: start;
+    background: linear-gradient(135deg, rgba(255,181,71,0.08), rgba(255,91,46,0.04));
+    border: 1px solid rgba(255,181,71,0.25);
+    border-radius: 14px;
+    padding: 24px 28px;
+    margin-bottom: 28px;
+  }
+  .pro-tip .ico {
+    width: 56px; height: 56px;
+    background: linear-gradient(135deg, var(--accent-2), var(--accent));
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    box-shadow: 0 8px 20px rgba(255,91,46,0.25);
+  }
+  .pro-tip .text { color: var(--ink-dim); line-height: 1.65; }
+  .pro-tip .text strong { color: var(--ink); }
+
+  /* Stats row */
+  .stats {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+    margin: 36px 0;
+  }
+  .stat {
+    padding: 24px;
+    text-align: center;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  .stat .big {
+    font-family: var(--display); font-weight: 800;
+    font-size: 38px; letter-spacing: -0.025em;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    line-height: 1; margin-bottom: 8px;
+  }
+  .stat .lbl {
+    font-size: 13px; color: var(--ink-muted);
+  }
+
+  /* Taste section special */
+  .taste-hero {
+    padding: 60px 56px;
+    background:
+      radial-gradient(ellipse at top right, rgba(124,92,255,0.18), transparent 60%),
+      radial-gradient(ellipse at bottom left, rgba(255,91,46,0.12), transparent 60%),
+      var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    margin-bottom: 36px;
+    position: relative; overflow: hidden;
+  }
+  .taste-hero h3 {
+    font-family: var(--display); font-weight: 800;
+    font-size: clamp(28px, 4vw, 44px);
+    letter-spacing: -0.025em; line-height: 1.05;
+    margin: 0 0 18px; max-width: 800px;
+  }
+  .taste-hero h3 em {
+    font-style: italic; color: var(--accent);
+  }
+  .taste-hero p {
+    color: var(--ink-dim); font-size: 17px;
+    max-width: 760px; margin: 0 0 12px;
+  }
+
+  .taste-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
+    margin-bottom: 36px;
+  }
+  .taste-card {
+    padding: 28px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  .taste-card.bad {
+    border-color: rgba(239, 68, 68, 0.3);
+    background: linear-gradient(135deg, rgba(239,68,68,0.04), var(--panel));
+  }
+  .taste-card.good {
+    border-color: rgba(74, 222, 128, 0.3);
+    background: linear-gradient(135deg, rgba(74,222,128,0.04), var(--panel));
+  }
+  .taste-card .label {
+    font-family: var(--mono); font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.15em;
+    margin-bottom: 12px;
+    display: inline-block;
+    padding: 4px 10px; border-radius: 4px;
+  }
+  .taste-card.bad .label {
+    color: var(--bad); background: rgba(239,68,68,0.1);
+  }
+  .taste-card.good .label {
+    color: var(--good); background: rgba(74,222,128,0.1);
+  }
+  .taste-card h4 {
+    font-family: var(--display); font-weight: 700; font-size: 20px;
+    margin: 0 0 12px;
+  }
+  .taste-card p { color: var(--ink-dim); margin: 0; font-size: 15px; line-height: 1.65; }
+
+  /* Reps section */
+  .reps {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 36px;
+    margin-bottom: 36px;
+  }
+  .reps h3 {
+    font-family: var(--display); font-weight: 700;
+    font-size: 24px; letter-spacing: -0.02em;
+    margin: 0 0 8px;
+  }
+  .reps > p {
+    color: var(--ink-dim); margin: 0 0 24px; max-width: 800px;
+  }
+  .reps-list {
+    display: grid; gap: 14px;
+  }
+  .reps-item {
+    display: grid; grid-template-columns: 40px 1fr;
+    gap: 18px; align-items: start;
+    padding: 18px 20px;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .reps-item .num {
+    font-family: var(--display); font-weight: 800;
+    font-size: 22px; color: var(--accent); line-height: 1.2;
+  }
+  .reps-item h5 {
+    font-family: var(--display); font-weight: 700;
+    font-size: 16px; margin: 0 0 6px;
+  }
+  .reps-item p { margin: 0; color: var(--ink-dim); font-size: 14.5px; line-height: 1.6; }
+
+  /* Power list */
+  .power-list {
+    display: grid; gap: 14px;
+    margin-bottom: 36px;
+  }
+  .power-item {
+    padding: 22px 26px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    display: grid; grid-template-columns: auto 1fr;
+    gap: 18px; align-items: start;
+  }
+  .power-item .bullet {
+    width: 8px; height: 8px; border-radius: 2px;
+    background: var(--accent); margin-top: 8px;
+  }
+  .power-item .text { color: var(--ink-dim); line-height: 1.6; }
+  .power-item .text strong { color: var(--ink); }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 60px 0;
+    margin-top: 40px;
+    text-align: center;
+  }
+  .footer-tag {
+    font-family: var(--mono); font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.2em;
+    color: var(--accent-2);
+    margin-bottom: 14px;
+  }
+  .footer-title {
+    font-family: var(--display); font-weight: 800;
+    font-size: 28px; letter-spacing: -0.02em;
+    margin: 0 0 12px;
+  }
+  .footer-next {
+    color: var(--ink-dim); max-width: 700px; margin: 0 auto;
+  }
+
+  /* Bottom line callout */
+  .bottom-line {
+    padding: 36px;
+    background: linear-gradient(135deg, var(--accent), #d63d10);
+    border-radius: 18px;
+    margin-bottom: 40px;
+    color: white;
+    position: relative; overflow: hidden;
+  }
+  .bottom-line::before {
+    content: '🔥'; position: absolute; top: -20px; right: -20px;
+    font-size: 200px; opacity: 0.08;
+  }
+  .bottom-line h3 {
+    font-family: var(--display); font-weight: 800;
+    font-size: 26px; letter-spacing: -0.02em;
+    margin: 0 0 12px;
+  }
+  .bottom-line p { margin: 0; font-size: 17px; line-height: 1.6; opacity: 0.95; max-width: 800px; }
+
+  /* Mobile */
+  @media (max-width: 900px) {
+    .container { padding: 0 20px; }
+    .nav { display: none; }
+    .module-header { grid-template-columns: 1fr; gap: 12px; }
+    .time-compare, .features, .steps, .stats, .taste-grid {
+      grid-template-columns: 1fr;
+    }
+    .workflow-chain {
+      grid-template-columns: 1fr;
+    }
+    .chain-arrow { transform: rotate(90deg); padding: 6px 0; }
+    .advantage { grid-template-columns: 1fr; }
+    .topbar-inner { padding: 12px 20px; }
+    .hero { padding: 50px 0 30px; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade { animation: fadeUp 0.6s ease-out backwards; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      AI Thumbnail Mastery × Cowork
+    </div>
+    <nav class="nav">
+      <a href="#section-1"><span class="num">1</span>The Workflow</a>
+      <a href="#section-2"><span class="num">2</span>Scanner → Prompt</a>
+      <a href="#section-3"><span class="num">3</span>1of10 Generation</a>
+      <a href="#section-4"><span class="num">4</span>Taste</a>
+      <a href="#section-5"><span class="num">5</span>Reps & Iteration</a>
+    </nav>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- HERO -->
+  <section class="hero fade">
+    <div class="hero-tag">Live Coaching Whiteboard</div>
+    <h1>
+      AI Thumbnails<br>
+      <span class="strike">are easy.</span>
+      <span class="accent">Good ones aren't.</span>
+    </h1>
+    <p class="hero-sub">
+      A complete system for going from a winning topic to a click-worthy thumbnail using
+      Cowork, Claude, and 1of10. The tools handle the pixels. Your taste decides whether
+      anyone clicks.
+    </p>
+
+    <div class="hero-flow">
+      <div class="flow-step"><span class="icon">🔍</span> Topic Scanner</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><span class="icon">🤖</span> Claude Cowork</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><span class="icon">🎨</span> 1of10 Prompt</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><span class="icon">👁️</span> Taste Filter</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><span class="icon">📤</span> Publish</div>
+    </div>
+
+    <div class="advantage">
+      <div class="advantage-icon">🎯</div>
+      <div>
+        <h2>You Pick. The AI Pixels. Your Taste Wins.</h2>
+        <p>
+          Anyone can generate a thumbnail in 30 seconds. The bottleneck isn't the tool —
+          it's knowing which output is actually good. This board teaches you the exact
+          workflow AND the judgment to recognize a great thumbnail when one shows up on
+          your screen. Workflow is teachable in an afternoon. Taste is built in reps.
+          You'll learn both.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 1: THE WORKFLOW ============ -->
+  <section class="module" id="section-1">
+    <div class="module-header">
+      <h2 class="module-num">01</h2>
+      <div class="module-title-wrap">
+        <h2>The 4-Tool Thumbnail Stack</h2>
+        <p>How Topic Scanner, Claude, 1of10, and your eyeballs combine into one repeatable workflow you can run in under 10 minutes per video.</p>
+      </div>
+    </div>
+
+    <div class="time-compare">
+      <div class="time-card">
+        <div class="label">Without the stack</div>
+        <div class="value">2-4 hrs</div>
+        <div class="desc">Open Photoshop, scroll Pinterest, screenshot competitors, fight with text placement, second-guess every color, end up with something "fine."</div>
+      </div>
+      <div class="time-card with">
+        <div class="label">With the stack</div>
+        <div class="value">8-12 min</div>
+        <div class="desc">Run topic through scanner, paste into Claude for a 1of10 prompt, generate 4 variants, apply taste filter, send the winner to your designer or use as-is.</div>
+      </div>
+    </div>
+
+    <div class="workflow">
+      <h3 class="workflow-title">The Stack — what each tool actually does</h3>
+      <div class="workflow-chain">
+        <div class="chain-node">
+          <div class="icon">🔍</div>
+          <div class="name">Topic Scanner</div>
+          <div class="role">Tells you WHAT</div>
+        </div>
+        <div class="chain-arrow">→</div>
+        <div class="chain-node">
+          <div class="icon">🤖</div>
+          <div class="name">Claude Cowork</div>
+          <div class="role">Translates to PROMPT</div>
+        </div>
+        <div class="chain-arrow">→</div>
+        <div class="chain-node">
+          <div class="icon">🎨</div>
+          <div class="name">1of10</div>
+          <div class="role">Generates the IMAGE</div>
+        </div>
+        <div class="chain-arrow">→</div>
+        <div class="chain-node">
+          <div class="icon">👁️</div>
+          <div class="name">Your Taste</div>
+          <div class="role">Picks the WINNER</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="features">
+      <div class="feature">
+        <div class="ico">🔍</div>
+        <h4>Topic Scanner = Direction</h4>
+        <p>The Scanner from the YouTube Domination Blueprint hands you a high-potential topic and the title formula. It does NOT design the thumbnail. That's your job — but it gives you the raw material the thumbnail has to communicate.</p>
+      </div>
+      <div class="feature">
+        <div class="ico">🤖</div>
+        <h4>Claude = Translator</h4>
+        <p>You don't write 1of10 prompts from scratch. You hand Claude the topic, the angle, your niche, and your brand. Claude reverse-engineers the visual concept and outputs a prompt formatted exactly the way 1of10 wants it.</p>
+      </div>
+      <div class="feature">
+        <div class="ico">🎨</div>
+        <h4>1of10 = Pixel Engine</h4>
+        <p>Paste prompt → get four variants → regenerate the one closest to the vision. 1of10 is fast and cheap. You'll burn through dozens of generations per thumbnail. That's the point — you're not "designing," you're auditioning.</p>
+      </div>
+    </div>
+
+    <div class="actually-do">
+      <h3>What you actually do (your only steps)</h3>
+      <ol>
+        <li><strong>Run the Topic Scanner first.</strong> Pick a topic from its output. You need the topic, the title, and the emotional hook before you touch a thumbnail tool.</li>
+        <li><strong>Open Claude Cowork.</strong> Paste the prompt from Section 2 below. Fill in the topic, niche, and brand details. Claude returns a complete 1of10-ready prompt.</li>
+        <li><strong>Paste into 1of10.</strong> Generate 4 variants. Pick the closest. Regenerate variations of that one until something snaps into place.</li>
+        <li><strong>Apply the taste filter from Section 4.</strong> If it doesn't pass, you don't post it — you regenerate or refine the prompt. Most people skip this step. That's why most AI thumbnails look generic.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 2: SCANNER → CLAUDE → PROMPT ============ -->
+  <section class="module" id="section-2">
+    <div class="module-header">
+      <h2 class="module-num">02</h2>
+      <div class="module-title-wrap">
+        <h2>Scanner Output → Claude → 1of10 Prompt</h2>
+        <p>The exact prompt you paste into Claude after the Topic Scanner gives you a winning topic. Claude does the visual concepting, color reasoning, and prompt formatting for you.</p>
+      </div>
+    </div>
+
+    <div class="features">
+      <div class="feature">
+        <div class="ico">📥</div>
+        <h4>Input</h4>
+        <p>Topic + title from your Scanner output, your niche, your face/no-face preference, your brand colors (or "none yet"), and 2-3 reference channels whose thumbnails you respect.</p>
+      </div>
+      <div class="feature">
+        <div class="ico">⚙️</div>
+        <h4>What Claude Does</h4>
+        <p>Researches what's currently working visually for the topic, picks a concept (composition, color, emotional angle), then formats it as a paste-ready 1of10 prompt with style, subject, lighting, and text layout fully specified.</p>
+      </div>
+      <div class="feature">
+        <div class="ico">📤</div>
+        <h4>Output</h4>
+        <p>One main prompt + two variant prompts (different concepts for the same topic) + a one-line "why this should work" rationale so you understand the choice and can refine it.</p>
+      </div>
+    </div>
+
+    <div class="prompt" data-prompt>
+      <div class="prompt-head" onclick="togglePrompt(this)">
+        <div class="prompt-head-left">
+          <span class="prompt-tag">📋 Prompt</span>
+          <span class="prompt-title">Scanner-to-1of10 Prompt Translator</span>
+        </div>
+        <span class="prompt-toggle">Click to expand <span class="arrow">▼</span></span>
+      </div>
+      <div class="prompt-body">
+        <div class="prompt-text" id="prompt-1">You are an expert YouTube thumbnail strategist and prompt engineer for AI image generators. I just got a topic from my Topic Scanner and I need you to do the visual concepting AND the prompt formatting for me. I do not want to manually describe an image — YOU figure out what it should look like and give me a paste-ready 1of10 prompt.
+
+STEP 1 — RESEARCH (Do this yourself):
+Search YouTube for the topic below. Find:
+- The 5-10 highest-performing videos on this exact topic or very close variants
+- What their thumbnails LOOK like — colors, composition, faces vs. objects, text, emotional tone
+- What the LOSING thumbnails on this topic look like, so we know what to avoid
+Also research my niche broadly — what visual language is currently winning?
+
+STEP 2 — CONCEPT THE THUMBNAIL:
+Based on your research, pick ONE primary visual concept that should outperform what's already out there. The concept must include:
+- The main subject (face, object, scene, abstract — be specific)
+- The emotional angle (curiosity / shock / aspiration / fear / contrast / transformation / etc.)
+- Composition (left-weighted, centered, rule-of-thirds, split-screen, before/after, etc.)
+- Color palette with rationale (why these colors will pop in the YouTube feed for this topic)
+- Lighting style (high-contrast, soft, cinematic, harsh, neon, etc.)
+- Text on thumbnail (yes/no, what it says, where it goes, font feel)
+- What it should NOT include (so the AI doesn't add clutter)
+
+STEP 3 — FORMAT THE PROMPT FOR 1of10:
+Output a paste-ready 1of10 prompt that includes:
+- Visual style descriptors (photorealistic, cinematic, illustration, 3D render, etc.)
+- Subject + pose + expression (if a person)
+- Setting and background
+- Lighting and color treatment
+- Composition direction
+- Text overlay specification (or "no text — leave space top-left for text")
+- Aspect ratio: 16:9
+- Negative prompt (what to exclude — generic stock photo look, low contrast, cluttered background, blurry text, watermarks, deformed faces, etc.)
+
+STEP 4 — GIVE ME 2 ALTERNATE CONCEPTS:
+Generate two completely different visual angles for the same topic, each with its own paste-ready prompt. One should be "safe and proven," one should be "bold and contrarian."
+
+STEP 5 — RATIONALE:
+For each prompt, give me one sentence on WHY this concept should drive clicks for THIS topic in THIS niche. Be specific — not "it's eye-catching."
+
+MY TOPIC FROM THE SCANNER:
+- Topic: [paste topic from Scanner]
+- Working title: [paste title from Scanner]
+- Emotional hook the title is using: [paste hook angle from Scanner]
+
+MY CHANNEL DETAILS:
+- Niche: [Your niche]
+- Do I show my face?: [Yes / No / Sometimes]
+- My personality / brand vibe: [e.g., "high-energy, slightly chaotic" or "calm, premium, minimal"]
+- Brand colors I lean on: [hex codes, or "none yet — pick based on what works"]
+- Reference channels whose thumbnails I respect (2-3): [Channel names]
+- A vibe I want to AVOID: [e.g., "MrBeast-style shouting face," "stock-photo corporate look," etc.]
+
+Do NOT ask me to describe an image. YOU concept it. YOU format it. I should be able to copy your output, paste it into 1of10, and generate immediately. Go.</div>
+        <button class="copy-btn" onclick="copyPrompt(this, 'prompt-1')">📋 Copy Prompt</button>
+      </div>
+    </div>
+
+    <div class="pro-tip">
+      <div class="ico">💡</div>
+      <div class="text">
+        <strong>Pro tip:</strong> After Claude gives you the three prompts, follow up with:
+        <em>"Now write me a fourth concept that's deliberately weird — something nobody else
+        in my niche would try. I want to see what happens."</em> This is where breakout
+        thumbnails come from. The safe prompt is the floor; the weird one is the ceiling.
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="big">3</div>
+        <div class="lbl">Concepts per topic</div>
+      </div>
+      <div class="stat">
+        <div class="big">~60s</div>
+        <div class="lbl">Claude's runtime</div>
+      </div>
+      <div class="stat">
+        <div class="big">0</div>
+        <div class="lbl">Pinterest tabs needed</div>
+      </div>
+      <div class="stat">
+        <div class="big">16:9</div>
+        <div class="lbl">YouTube thumbnail ratio</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 3: 1of10 GENERATION ============ -->
+  <section class="module" id="section-3">
+    <div class="module-header">
+      <h2 class="module-num">03</h2>
+      <div class="module-title-wrap">
+        <h2>Generating Inside 1of10 (or any AI thumbnail tool)</h2>
+        <p>How to actually use the prompt once you have it. The mechanics, the iteration loop, and how to avoid the "first variant trap" that kills most AI thumbnails before they ever go live.</p>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="num">1</div>
+        <span class="auto-tag">You</span>
+        <h4>Paste the Prompt</h4>
+        <p>Drop Claude's prompt directly into 1of10's input. Don't trim it. Don't "improve" it. The negative prompt at the bottom is doing real work — keep it.</p>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <span class="auto-tag">1of10</span>
+        <h4>Generate 4 Variants</h4>
+        <p>Generate the first batch. None of them will be perfect. That's fine. You're looking for the ONE that's directionally right — closest to the concept Claude described.</p>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <span class="auto-tag">You</span>
+        <h4>Pick the Closest</h4>
+        <p>Don't pick the prettiest. Pick the one whose composition, expression, and energy match the concept. Pretty doesn't click. Right does.</p>
+      </div>
+      <div class="step">
+        <div class="num">4</div>
+        <span class="auto-tag">1of10</span>
+        <h4>Regenerate Variations</h4>
+        <p>Use 1of10's "variations" or "remix" feature on your chosen output. Generate 4-8 more. This is where the real winner usually shows up — round 2 or 3, not round 1.</p>
+      </div>
+    </div>
+
+    <div class="features">
+      <div class="feature">
+        <div class="ico">🎚️</div>
+        <h4>Tweak the Prompt, Not the Image</h4>
+        <p>If something's off, fix it in the prompt before you regenerate. "Add stronger rim lighting." "Make the expression more shocked, less confused." "Move text to bottom-right." Specific edits beat re-rolling the dice.</p>
+      </div>
+      <div class="feature">
+        <div class="ico">🪞</div>
+        <h4>Test at Mobile Size</h4>
+        <p>Before saving anything, shrink the variant to 320px wide. Can you read the text? Does the subject still pop? If not, simplify. 70% of YouTube views are mobile — your thumbnail is being judged at thumb-size.</p>
+      </div>
+      <div class="feature">
+        <div class="ico">🔁</div>
+        <h4>Always Generate at Least 12</h4>
+        <p>Three rounds of four = twelve options minimum. Anyone who picks variant #1 from round #1 is leaving thumbnails on the table. The 8th–12th option is almost always better than the 1st.</p>
+      </div>
+    </div>
+
+    <div class="prompt" data-prompt>
+      <div class="prompt-head" onclick="togglePrompt(this)">
+        <div class="prompt-head-left">
+          <span class="prompt-tag">📋 Prompt</span>
+          <span class="prompt-title">Refine-the-Prompt After First Generation</span>
+        </div>
+        <span class="prompt-toggle">Click to expand <span class="arrow">▼</span></span>
+      </div>
+      <div class="prompt-body">
+        <div class="prompt-text" id="prompt-2">I generated my first batch in 1of10 from the prompt you wrote. Here's what I'm seeing across the four variants:
+
+WHAT'S WORKING:
+- [e.g., "The lighting is exactly right"]
+- [e.g., "Color palette pops"]
+
+WHAT'S OFF:
+- [e.g., "The face looks too neutral — I need bigger emotional contrast"]
+- [e.g., "The text area is getting eaten by the subject"]
+- [e.g., "Background is too busy"]
+
+OPTIONAL CONTEXT:
+- I picked variant #[1/2/3/4] as the closest. The reason it's close: [why]
+- The reason it's not there yet: [why]
+
+Now do this:
+1. Rewrite the prompt to fix the issues above WITHOUT losing what's already working.
+2. Be more aggressive on the parts that are right — push them further.
+3. Add or strengthen negative-prompt items for the things that went wrong.
+4. Give me the new full paste-ready prompt for 1of10.
+5. One sentence on what specifically you changed and why.
+
+Don't start over. Iterate.</div>
+        <button class="copy-btn" onclick="copyPrompt(this, 'prompt-2')">📋 Copy Prompt</button>
+      </div>
+    </div>
+
+    <div class="pro-tip">
+      <div class="ico">⚠️</div>
+      <div class="text">
+        <strong>The first-variant trap:</strong> The reason most AI thumbnails look generic
+        is that creators stop at round 1. They paste the prompt, get four images, pick the
+        one that looks "the most professional," and ship it. That's not curation — that's
+        surrender. The good thumbnail is almost never in your first four. Budget at least
+        15 minutes per thumbnail for iteration, not 90 seconds.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 4: TASTE — THE SECRET WEAPON ============ -->
+  <section class="module" id="section-4">
+    <div class="module-header">
+      <h2 class="module-num">04</h2>
+      <div class="module-title-wrap">
+        <h2>Taste Is the Whole Game</h2>
+        <p>The tools are the same for everyone. The prompts are the same for everyone. The thing that separates a 12% CTR from a 3% CTR is whether you can <em>see</em> when something is working. That's taste. And it's the one thing you can't buy.</p>
+      </div>
+    </div>
+
+    <div class="taste-hero">
+      <h3>Most people don't have <em>bad taste.</em><br>They have <em>no taste.</em></h3>
+      <p>
+        They've never sat with their niche long enough to feel the difference between a
+        thumbnail that fits and a thumbnail that's "just trying to look like the others."
+        They copy what looks cool to <em>them</em> instead of what's actually working in
+        the feed. The AI gives everyone the same horsepower. Taste is what decides who
+        steers it somewhere interesting.
+      </p>
+      <p>
+        Here's the uncomfortable truth: taste cannot be prompted. It cannot be downloaded.
+        It cannot be skipped. It has to be built. The good news is that building it is
+        boring, repeatable work — and almost nobody does it. Which is exactly why doing it
+        is your edge.
+      </p>
+    </div>
+
+    <div class="taste-grid">
+      <div class="taste-card bad">
+        <span class="label">No Taste</span>
+        <h4>Picks what looks cool to them</h4>
+        <p>
+          Chooses thumbnails based on personal preference. Loves moody dark colors because
+          they look "premium," even though their niche rewards bright high-contrast.
+          Picks the variant with the prettiest composition. Ships generic AI sludge and
+          wonders why CTR is flat.
+        </p>
+      </div>
+      <div class="taste-card good">
+        <span class="label">Taste</span>
+        <h4>Picks what works in the feed</h4>
+        <p>
+          Has spent so many hours studying their niche they can predict click rates by
+          looking at a thumbnail for two seconds. Knows that "good design" and
+          "high-CTR design" are often opposites. Will ship something that hurts their
+          eyes if it's the right answer for the audience.
+        </p>
+      </div>
+    </div>
+
+    <div class="features">
+      <div class="feature">
+        <div class="ico">👁️</div>
+        <h4>Taste = Pattern Recognition</h4>
+        <p>It's not opinion. It's recognition. After enough exposure to a niche, your brain starts to predict — before your conscious mind does — which thumbnails will click and which won't. That's the goal. The AI cannot do this for you, because it doesn't live in your audience's feed.</p>
+      </div>
+      <div class="feature">
+        <div class="ico">🧭</div>
+        <h4>Taste Is Niche-Specific</h4>
+        <p>A great fitness thumbnail and a great finance thumbnail and a great cooking thumbnail look nothing alike. There is no universal "good." There is only "good for THIS niche, RIGHT NOW, for THIS audience." Anyone who tells you otherwise is selling a course.</p>
+      </div>
+      <div class="feature">
+        <div class="ico">⏳</div>
+        <h4>Taste Beats the Algorithm</h4>
+        <p>Algorithms change. Trends shift. Tools come and go. Taste is durable. The creators who've been winning for 5+ years all have one thing in common — they can spot a great thumbnail in their niche faster than anyone else. That's the moat.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 5: REPS — HOW TO BUILD TASTE ============ -->
+  <section class="module" id="section-5">
+    <div class="module-header">
+      <h2 class="module-num">05</h2>
+      <div class="module-title-wrap">
+        <h2>Reps: How You Actually Build Taste</h2>
+        <p>Reps don't mean "post more videos." Reps mean obsessive immersion in your niche until you can feel — instantly — when something is on or off. Here's exactly how to put in those reps without burning out.</p>
+      </div>
+    </div>
+
+    <div class="reps">
+      <h3>The 6 Daily/Weekly Reps That Build Taste</h3>
+      <p>None of these involve creating. All of them involve looking. The work happens in your eyeballs before it ever hits your timeline.</p>
+
+      <div class="reps-list">
+        <div class="reps-item">
+          <div class="num">01</div>
+          <div>
+            <h5>The 30-Thumbnail Scroll (daily, 10 min)</h5>
+            <p>Open YouTube logged-out or in incognito. Search your niche's top 3 keywords. Look at the first 30 thumbnails that appear. Don't click anything. Just rank them in your head: which 3 would you click? Which 3 would you skip? After two weeks of this, you'll be able to predict view counts before you check.</p>
+          </div>
+        </div>
+        <div class="reps-item">
+          <div class="num">02</div>
+          <div>
+            <h5>The Top vs. Bottom Audit (weekly, 30 min)</h5>
+            <p>Pick one channel in your niche. Pull up their 10 highest-view videos and their 10 lowest. Look at thumbnails side by side. What's actually different? Not what you THINK is different — what IS different? Write it down. This is the highest-leverage hour of your week.</p>
+          </div>
+        </div>
+        <div class="reps-item">
+          <div class="num">03</div>
+          <div>
+            <h5>Steal a Swipe File (ongoing)</h5>
+            <p>Save every thumbnail in your niche that makes you pause. Not "look pretty" — make you PAUSE. Use a Notion board, a Pinterest, a folder, doesn't matter. After 100 saves, patterns emerge that no Claude analysis can match, because your eyes did the work.</p>
+          </div>
+        </div>
+        <div class="reps-item">
+          <div class="num">04</div>
+          <div>
+            <h5>Read the Comments Visually (weekly, 20 min)</h5>
+            <p>On 5 top videos in your niche, read the top comments. People often quote the title or describe the thumbnail emotion ("I clicked because of his face"). This tells you which visual elements are actually doing the persuasion. Most creators never do this. Do it.</p>
+          </div>
+        </div>
+        <div class="reps-item">
+          <div class="num">05</div>
+          <div>
+            <h5>The Cross-Niche Comparison (weekly, 15 min)</h5>
+            <p>Look at thumbnails from a niche that's 5 years more mature than yours (e.g., if you're in AI, study fitness or finance). What design moves do they make that your niche hasn't caught up to yet? You're not stealing — you're time-traveling. The future of thumbnails in young niches is the present in mature ones.</p>
+          </div>
+        </div>
+        <div class="reps-item">
+          <div class="num">06</div>
+          <div>
+            <h5>Predict Then Verify (ongoing)</h5>
+            <p>When you see a new thumbnail in your niche, predict its CTR before you check. Then check. Track how often you're right. This is the single fastest way to develop calibrated taste — feedback loops on your own pattern-matching. Most pros are right ~70% of the time. Beginners start at 30%. The gap closes faster than you'd think.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="prompt" data-prompt>
+      <div class="prompt-head" onclick="togglePrompt(this)">
+        <div class="prompt-head-left">
+          <span class="prompt-tag">📋 Prompt</span>
+          <span class="prompt-title">Niche Visual Pattern Audit (Run Monthly)</span>
+        </div>
+        <span class="prompt-toggle">Click to expand <span class="arrow">▼</span></span>
+      </div>
+      <div class="prompt-body">
+        <div class="prompt-text" id="prompt-3">You are my niche visual analyst. Once a month I want you to audit what's currently winning visually in my niche so I keep my taste calibrated. Do ALL the research yourself.
+
+STEP 1 — RESEARCH (Do this yourself):
+Search YouTube for the top-performing videos in my niche from the last 30-60 days. Pull approximately 20-30 videos. For each, note:
+- The channel
+- The approximate view count
+- The thumbnail style (subject, composition, color, text, emotional angle)
+- Whether the thumbnail features a face, an object, or a scene
+
+Also pull the bottom 10 underperforming videos from active channels in my niche so we can see what's NOT working right now.
+
+STEP 2 — PATTERN ANALYSIS:
+Group what's currently winning into 3-5 distinct visual "schools" or styles. For each:
+- Describe the style in plain language
+- List 3-5 example videos using it (channel + title)
+- Identify which specific elements are doing the heavy lifting (color contrast, facial expression, text size, etc.)
+- Note whether this style is rising, stable, or already saturated
+
+STEP 3 — WHAT CHANGED:
+Compare to broader thumbnail trends from 6 months ago. What's IN now that wasn't before? What's OUT? Be specific.
+
+STEP 4 — TASTE CALIBRATION OUTPUT:
+Give me:
+1. The 3 visual moves I should be using right now in my thumbnails
+2. The 3 visual moves that are dated and I should drop
+3. One contrarian opportunity — a visual angle nobody in my niche is using yet that I could own
+4. A "look-but-don't-copy" reference list of 5 specific thumbnails I should study this month
+
+MY NICHE: [Your niche]
+MY SUBSCRIBER COUNT: [Number]
+SPECIFIC SUB-NICHE OR ANGLE: [If relevant]
+
+Do all the research. Don't ask me for examples. The point is YOU find them so I can study what I'd otherwise miss.</div>
+        <button class="copy-btn" onclick="copyPrompt(this, 'prompt-3')">📋 Copy Prompt</button>
+      </div>
+    </div>
+
+    <div class="bottom-line">
+      <h3>The compounding move</h3>
+      <p>
+        Run the workflow weekly. Run the audit monthly. Do the daily scroll. Six months
+        from now you'll be able to look at any thumbnail in your niche and tell — within
+        two seconds — whether it's going to work. That's not a skill you can buy. That's
+        not a tool. That's not an AI feature. That's taste, built rep by rep, and once you
+        have it, no AI tool can take it away from you. It can only amplify it.
+      </p>
+    </div>
+
+    <div class="power-list">
+      <div class="power-item">
+        <div class="bullet"></div>
+        <div class="text"><strong>Save your "didn't ship" thumbnails.</strong> Every variant you generated but rejected is a data point. Over time you'll see your own taste evolve — what you killed in March you'd ship in September, and vice versa.</div>
+      </div>
+      <div class="power-item">
+        <div class="bullet"></div>
+        <div class="text"><strong>Show one trusted person in your niche before publishing.</strong> Not a friend. Not your spouse. Someone whose taste you respect. One outside set of eyes catches what you've gone blind to. Two minutes of feedback can move CTR a full percentage point.</div>
+      </div>
+      <div class="power-item">
+        <div class="bullet"></div>
+        <div class="text"><strong>Don't post when you're not sure.</strong> If you're 50/50 on a thumbnail, the answer is "regenerate." A weak thumbnail damages the channel more than a delayed video. The bar to ship should be visceral certainty, not "good enough."</div>
+      </div>
+      <div class="power-item">
+        <div class="bullet"></div>
+        <div class="text"><strong>Track your own CTR predictions.</strong> Every time you publish, write down what CTR you expect. After 20 videos, look at the gap between your predictions and reality. That gap IS your taste deficit. Closing it is the work.</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="footer-tag">AI Thumbnail Mastery × Claude Cowork</div>
+  <h3 class="footer-title">Run the workflow. Build the reps. Trust your eyes.</h3>
+</footer>
+
+<script>
+  function togglePrompt(el) {
+    el.parentElement.classList.toggle('open');
+  }
+  function copyPrompt(btn, id) {
+    const text = document.getElementById(id).innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      const original = btn.innerText;
+      btn.innerText = '✓ Copied';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.innerText = original;
+        btn.classList.remove('copied');
+      }, 1800);
+    });
+  }
+</script>
+
+</body>
+</html>
